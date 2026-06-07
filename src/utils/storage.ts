@@ -23,7 +23,7 @@ export const getStoredData = (): AppState => {
   }
 };
 
-const saveData = (data: AppState): void => {
+export const saveData = (data: AppState): void => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 };
 

@@ -6,10 +6,11 @@ import { HabitDetailPage } from './pages/HabitDetailPage';
 import { CreateHabitPage } from './pages/CreateHabitPage';
 import { LogsPage } from './pages/LogsPage';
 import { StatsPage } from './pages/StatsPage';
+import { SettingsPage } from './pages/SettingsPage';
 import { getStoredData } from './utils/storage';
 import type { Habit, DailyRecord, Journal } from './types';
 
-type PageType = 'today' | 'habits' | 'habit-detail' | 'create' | 'logs' | 'stats';
+type PageType = 'today' | 'habits' | 'habit-detail' | 'create' | 'logs' | 'stats' | 'settings';
 
 function App() {
   const [currentPage, setCurrentPage] = useState<PageType>('today');
@@ -76,6 +77,8 @@ function App() {
         return <LogsPage />;
       case 'stats':
         return <StatsPage habits={habits} records={records} journals={journals} />;
+      case 'settings':
+        return <SettingsPage onRefresh={handleRefresh} />;
       default:
         return <TodayPage habits={habits} onRefresh={handleRefresh} />;
     }

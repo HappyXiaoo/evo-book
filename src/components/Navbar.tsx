@@ -1,4 +1,4 @@
-import { Home, BookOpen, Plus, ScrollText, BarChart3 } from 'lucide-react';
+import { Home, BookOpen, Plus, ScrollText, BarChart3, Settings } from 'lucide-react';
 
 interface NavbarProps {
   currentPage: string;
@@ -12,6 +12,7 @@ export const Navbar = ({ currentPage, onNavigate }: NavbarProps) => {
     { id: 'create', icon: Plus, label: '新习惯' },
     { id: 'logs', icon: ScrollText, label: '日志' },
     { id: 'stats', icon: BarChart3, label: '统计' },
+    { id: 'settings', icon: Settings, label: '设置' },
   ];
 
   return (
