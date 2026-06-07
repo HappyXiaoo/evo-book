@@ -1,0 +1,28 @@
+{
+  "name": "进化书",
+  "short_name": "进化书",
+  "description": "一个基于习惯四定律的个人进化记录系统",
+  "version": "1.0.0",
+  "manifest_version": 3,
+  "theme_color": "#34d399",
+  "background_color": "#050508",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "start_url": "/",
+  "icons": [
+    {
+      "src": "icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable any"
+    }
+  ],
+  "categories": ["productivity", "lifestyle", "health"],
+  "related_applications": []
+}
