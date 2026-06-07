@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Plus, Sparkles, Zap, Eye, Heart, ZapOff, Smile } from 'lucide-react';
+import { Plus, Sparkles, Zap, Eye, Heart, ZapOff, Smile, LayoutTemplate } from 'lucide-react';
 import { createHabit, getAllHabits } from '../utils/storage';
 import { EvolutionCard, GlowButton } from '../components';
+import { habitTemplates, type HabitTemplate } from '../data/habitTemplates';
 
 interface CreateHabitPageProps {
   onCreated: () => void;
@@ -42,6 +43,33 @@ export const CreateHabitPage = ({ onCreated }: CreateHabitPageProps) => {
   const [avoidMissingTwice, setAvoidMissingTwice] = useState('');
 
   const habits = getAllHabits();
+
+  const applyTemplate = (template: HabitTemplate) => {
+    setName(template.name);
+    setDescription(template.description);
+    setIcon(template.icon);
+    setColor(template.color);
+    setTargetDays(template.targetDays);
+    setWhy(template.why);
+    setExistingHabits(template.existingHabits);
+    setExecutionTime(template.executionTime);
+    setLocation(template.location);
+    setHabitStacking(template.habitStacking);
+    setEnvironmentCue(template.environmentCue);
+    setTemptationBinding(template.temptationBinding);
+    setRelatedGroup(template.relatedGroup);
+    setMotivationRitual(template.motivationRitual);
+    setTwoMinuteVersion(template.twoMinuteVersion);
+    setEnvironmentPrep(template.environmentPrep);
+    setMaxResistance(template.maxResistance);
+    setReduceResistance(template.reduceResistance);
+    setDecisiveMoment(template.decisiveMoment);
+    setAutomationTools(template.automationTools);
+    setImmediateReward(template.immediateReward);
+    setTrackingMethod(template.trackingMethod);
+    setRecoveryPlan(template.recoveryPlan);
+    setAvoidMissingTwice(template.avoidMissingTwice);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -138,6 +166,39 @@ export const CreateHabitPage = ({ onCreated }: CreateHabitPageProps) => {
           请填写习惯名称
         </div>
       )}
+
+      <EvolutionCard className="p-6">
+        <div className="flex items-center space-x-2 mb-4">
+          <div className="w-10 h-10 rounded-xl bg-evo-accent-500/20 flex items-center justify-center">
+            <LayoutTemplate className="text-evo-accent-400" size={20} />
+          </div>
+          <div>
+            <h3 className="font-semibold text-evo-text-primary">选择习惯模板</h3>
+            <p className="text-sm text-evo-text-muted">点击模板快速填充表单内容</p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+          {habitTemplates.map((template) => (
+            <button
+              key={template.id}
+              type="button"
+              onClick={() => applyTemplate(template)}
+              className="p-4 bg-white/5 hover:bg-white/10 rounded-xl transition-all text-left group"
+            >
+              <div className="flex items-center space-x-3 mb-2">
+                <span className="text-2xl">{template.icon}</span>
+                <div>
+                  <div className="font-medium text-evo-text-primary group-hover:text-evo-cyan-400 transition-colors">
+                    {template.name}
+                  </div>
+                  <div className="text-xs text-evo-text-muted">{template.description}</div>
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </EvolutionCard>
 
       <EvolutionCard className="p-6">
         <div className="flex items-center justify-between mb-6">
