@@ -201,18 +201,20 @@ export const CreateHabitPage = ({ onCreated }: CreateHabitPageProps) => {
       </EvolutionCard>
 
       <EvolutionCard className="p-6">
-        <div className="flex items-center justify-between mb-6">
+        <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-evo-text-secondary mb-2">基础设置</label>
+            <label className="block text-sm font-medium text-evo-text-secondary mb-2">习惯名称</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="输入习惯名称"
-              className="w-64 px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-evo-text-primary placeholder-evo-text-muted focus:ring-2 focus:ring-evo-primary-400 focus:border-transparent outline-none transition-all"
+              className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-evo-text-primary placeholder-evo-text-muted focus:ring-2 focus:ring-evo-primary-400 focus:border-transparent outline-none transition-all"
             />
           </div>
-          <div className="flex items-center space-x-3">
+          
+          <div className="space-y-3">
+            <label className="block text-sm font-medium text-evo-text-secondary">选择图标</label>
             <div className="flex flex-wrap gap-2">
               {availableIcons.map((iconItem) => (
                 <button
@@ -229,13 +231,17 @@ export const CreateHabitPage = ({ onCreated }: CreateHabitPageProps) => {
                 </button>
               ))}
             </div>
-            <div className="flex gap-2">
+          </div>
+          
+          <div className="space-y-3">
+            <label className="block text-sm font-medium text-evo-text-secondary">选择颜色</label>
+            <div className="flex flex-wrap gap-2">
               {availableColors.map((colorItem) => (
                 <button
                   key={colorItem}
                   type="button"
                   onClick={() => setColor(colorItem)}
-                  className={`w-8 h-8 rounded-full transition-all ${
+                  className={`w-10 h-10 rounded-lg transition-all ${
                     color === colorItem
                       ? 'ring-3 ring-white/30 scale-110'
                       : 'hover:scale-105'
