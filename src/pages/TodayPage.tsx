@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle2, Circle, Zap, Flame, Star, Trophy, Sparkles, Clock, MapPin } from 'lucide-react';
+import { CheckCircle2, Circle, Zap, Flame, Star, Trophy, Sparkles, Clock, MapPin, Plus } from 'lucide-react';
 import type { Habit } from '../types';
 import { isHabitCompleted, completeHabit, getTodayString, getStreakCount } from '../utils/storage';
 import { EvolutionCard, EnergyProgress, StatCrystal, EmptyState, GlowButton } from '../components';
@@ -171,6 +171,18 @@ export const TodayPage = ({ habits, onRefresh }: TodayPageProps) => {
           <EmptyState
             title="还没有进化任务"
             description="创建你的第一个习惯，开始你的进化之旅吧"
+            action={
+              <div className="flex flex-col space-y-3">
+                <GlowButton onClick={() => window.location.hash = '#/create'} className="w-full">
+                  <Sparkles size={20} />
+                  <span>使用模板创建习惯</span>
+                </GlowButton>
+                <GlowButton variant="ghost" onClick={() => window.location.hash = '#/create'} className="w-full">
+                  <Plus size={20} />
+                  <span>手动创建习惯</span>
+                </GlowButton>
+              </div>
+            }
           />
         </EvolutionCard>
       ) : (

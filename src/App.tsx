@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import { AppShell } from './components/AppShell';
+import { OnboardingGuide } from './components/OnboardingGuide';
 import { TodayPage } from './pages/TodayPage';
 import { HabitsPage } from './pages/HabitsPage';
 import { HabitDetailPage } from './pages/HabitDetailPage';
@@ -7,7 +9,7 @@ import { CreateHabitPage } from './pages/CreateHabitPage';
 import { LogsPage } from './pages/LogsPage';
 import { StatsPage } from './pages/StatsPage';
 import { SettingsPage } from './pages/SettingsPage';
-import { getStoredData } from './utils/storage';
+import { getStoredData, getOnboardingCompleted, createExampleHabits } from './utils/storage';
 import type { Habit, DailyRecord, Journal } from './types';
 
 type PageType = 'today' | 'habits' | 'habit-detail' | 'create' | 'logs' | 'stats' | 'settings';
@@ -18,6 +20,7 @@ function App() {
   const [records, setRecords] = useState<DailyRecord[]>([]);
   const [journals, setJournals] = useState<Journal[]>([]);
   const [selectedHabit, setSelectedHabit] = useState<Habit | null>(null);
+  const [showOnboarding, setShowOnboarding] = useState(false);
 
   const loadData = () => {
     const data = getStoredData();
@@ -28,6 +31,14 @@ function App() {
 
   useEffect(() => {
     loadData();
+    
+    const onboardingCompleted = getOnboardingCompleted();
+    const data = getStoredData();
+    const hasData = data.habits.length > 0 || data.journals.length > 0;
+    
+    if (!onboardingCompleted && !hasData) {
+      setTimeout(() => setShowOnboarding(true), 500);
+    }
   }, []);
 
   const handleNavigate = (page: string) => {
@@ -52,6 +63,16 @@ function App() {
   const handleBackFromDetail = () => {
     setSelectedHabit(null);
     setCurrentPage('habits');
+  };
+
+  const handleOnboardingClose = () => {
+    setShowOnboarding(false);
+  };
+
+  const handleCreateExampleHabits = () => {
+    createExampleHabits();
+    loadData();
+    setShowOnboarding(false);
   };
 
   const renderPage = () => {
@@ -85,9 +106,20 @@ function App() {
   };
 
   return (
-    <AppShell currentPage={currentPage === 'habit-detail' ? 'habits' : currentPage} onNavigate={handleNavigate}>
-      {renderPage()}
-    </AppShell>
+    <>
+      <AppShell currentPage={currentPage === 'habit-detail' ? 'habits' : currentPage} onNavigate={handleNavigate}>
+        {renderPage()}
+      </AppShell>
+      
+      <AnimatePresence>
+        {showOnboarding && (
+          <OnboardingGuide
+            onClose={handleOnboardingClose}
+            onCreateExample={handleCreateExampleHabits}
+          />
+        )}
+      </AnimatePresence>
+    </>
   );
 }
 

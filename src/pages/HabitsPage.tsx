@@ -63,13 +63,19 @@ export const HabitsPage = ({ habits, onRefresh, onNavigate, onViewDetail }: Habi
             icon={<Sparkles className="text-evo-accent-400" size={40} />}
             title="还没有进化卡片"
             description="创建你的第一张习惯卡片，开启你的进化之旅吧！每一个好习惯都是通往更好自我的阶梯。"
+            action={
+              <div className="flex flex-col space-y-3">
+                <GlowButton onClick={() => onNavigate('create')} className="w-full">
+                  <Sparkles size={20} />
+                  <span>使用模板创建习惯</span>
+                </GlowButton>
+                <GlowButton variant="ghost" onClick={() => onNavigate('create')} className="w-full">
+                  <Plus size={20} />
+                  <span>手动创建习惯</span>
+                </GlowButton>
+              </div>
+            }
           />
-          <div className="mt-6 text-center">
-            <GlowButton onClick={() => onNavigate('create')}>
-              <Plus size={20} />
-              <span>创建第一个习惯</span>
-            </GlowButton>
-          </div>
         </EvolutionCard>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
