@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Plus, Sparkles, Zap, Eye, Heart, ZapOff, Smile, LayoutTemplate } from 'lucide-react';
 import { createHabit, getAllHabits } from '../utils/storage';
 import { EvolutionCard, GlowButton } from '../components';
@@ -10,6 +10,47 @@ interface CreateHabitPageProps {
 
 const availableIcons = ['🌱', '💪', '📚', '🏃', '💧', '🍎', '💤', '✍️', '🎯', '🌟'];
 const availableColors = ['#34d399', '#22d3ee', '#a78bfa', '#f59e0b', '#ef4444', '#ec4899'];
+
+const SectionTitle = ({ icon: Icon, title, subtitle }: { icon: React.ElementType; title: string; subtitle: string }) => (
+  <div className="flex items-start space-x-3 mb-4">
+    <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center flex-shrink-0">
+      <Icon className="text-evo-cyan-400" size={20} />
+    </div>
+    <div>
+      <h3 className="font-semibold text-evo-text-primary">{title}</h3>
+      <p className="text-sm text-evo-text-muted">{subtitle}</p>
+    </div>
+  </div>
+);
+
+const FormField = ({ label, placeholder, value, onChange, type = 'textarea' }: { 
+  label: string; 
+  placeholder: string; 
+  value: string; 
+  onChange: (e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>) => void;
+  type?: 'textarea' | 'text';
+}) => (
+  <div className="mb-3">
+    <label className="block text-sm font-medium text-evo-text-secondary mb-1.5">{label}</label>
+    {type === 'textarea' ? (
+      <textarea
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        rows={2}
+        className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-lg text-evo-text-primary placeholder-evo-text-muted focus:ring-2 focus:ring-evo-primary-400 focus:border-transparent outline-none transition-all resize-none text-sm"
+      />
+    ) : (
+      <input
+        type="text"
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-lg text-evo-text-primary placeholder-evo-text-muted focus:ring-2 focus:ring-evo-primary-400 focus:border-transparent outline-none transition-all text-sm"
+      />
+    )}
+  </div>
+);
 
 export const CreateHabitPage = ({ onCreated }: CreateHabitPageProps) => {
   const [name, setName] = useState('');
@@ -42,7 +83,7 @@ export const CreateHabitPage = ({ onCreated }: CreateHabitPageProps) => {
   const [recoveryPlan, setRecoveryPlan] = useState('');
   const [avoidMissingTwice, setAvoidMissingTwice] = useState('');
 
-  const habits = getAllHabits();
+  const habits = useMemo(() => getAllHabits(), []);
 
   const applyTemplate = (template: HabitTemplate) => {
     setName(template.name);
@@ -109,47 +150,6 @@ export const CreateHabitPage = ({ onCreated }: CreateHabitPageProps) => {
 
     onCreated();
   };
-
-  const SectionTitle = ({ icon: Icon, title, subtitle }: { icon: typeof Eye; title: string; subtitle: string }) => (
-    <div className="flex items-start space-x-3 mb-4">
-      <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center flex-shrink-0">
-        <Icon className="text-evo-cyan-400" size={20} />
-      </div>
-      <div>
-        <h3 className="font-semibold text-evo-text-primary">{title}</h3>
-        <p className="text-sm text-evo-text-muted">{subtitle}</p>
-      </div>
-    </div>
-  );
-
-  const FormField = ({ label, placeholder, value, onChange, type = 'textarea' }: { 
-    label: string; 
-    placeholder: string; 
-    value: string; 
-    onChange: (e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>) => void;
-    type?: 'textarea' | 'text';
-  }) => (
-    <div className="mb-3">
-      <label className="block text-sm font-medium text-evo-text-secondary mb-1.5">{label}</label>
-      {type === 'textarea' ? (
-        <textarea
-          value={value}
-          onChange={onChange}
-          placeholder={placeholder}
-          rows={2}
-          className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-lg text-evo-text-primary placeholder-evo-text-muted focus:ring-2 focus:ring-evo-primary-400 focus:border-transparent outline-none transition-all resize-none text-sm"
-        />
-      ) : (
-        <input
-          type="text"
-          value={value}
-          onChange={onChange}
-          placeholder={placeholder}
-          className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-lg text-evo-text-primary placeholder-evo-text-muted focus:ring-2 focus:ring-evo-primary-400 focus:border-transparent outline-none transition-all text-sm"
-        />
-      )}
-    </div>
-  );
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
