@@ -38,7 +38,18 @@ export interface DailyRecord {
   note: string;
 }
 
+export interface Journal {
+  id: string;
+  date: string;
+  completed: string;
+  resistance: string;
+  optimization: string;
+  rating: number;
+  keywords: string[];
+}
+
 export interface AppState {
   habits: Habit[];
   records: DailyRecord[];
+  journals: Journal[];
 }

@@ -7,7 +7,7 @@ import { CreateHabitPage } from './pages/CreateHabitPage';
 import { LogsPage } from './pages/LogsPage';
 import { StatsPage } from './pages/StatsPage';
 import { getStoredData } from './utils/storage';
-import type { Habit, DailyRecord } from './types';
+import type { Habit, DailyRecord, Journal } from './types';
 
 type PageType = 'today' | 'habits' | 'habit-detail' | 'create' | 'logs' | 'stats';
 
@@ -15,12 +15,14 @@ function App() {
   const [currentPage, setCurrentPage] = useState<PageType>('today');
   const [habits, setHabits] = useState<Habit[]>([]);
   const [records, setRecords] = useState<DailyRecord[]>([]);
+  const [journals, setJournals] = useState<Journal[]>([]);
   const [selectedHabit, setSelectedHabit] = useState<Habit | null>(null);
 
   const loadData = () => {
     const data = getStoredData();
     setHabits(data.habits);
     setRecords(data.records);
+    setJournals(data.journals);
   };
 
   useEffect(() => {
@@ -71,9 +73,9 @@ function App() {
       case 'create':
         return <CreateHabitPage onCreated={handleHabitCreated} />;
       case 'logs':
-        return <LogsPage records={records} habits={habits} />;
+        return <LogsPage />;
       case 'stats':
-        return <StatsPage habits={habits} records={records} />;
+        return <StatsPage habits={habits} records={records} journals={journals} />;
       default:
         return <TodayPage habits={habits} onRefresh={handleRefresh} />;
     }

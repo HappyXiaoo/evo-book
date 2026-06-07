@@ -1,16 +1,23 @@
-import type { AppState, Habit, DailyRecord } from '../types';
+import type { AppState, Habit, DailyRecord, Journal } from '../types';
 
 const STORAGE_KEY = 'evolution-book-data';
 
 const defaultState: AppState = {
   habits: [],
   records: [],
+  journals: [],
 };
 
 export const getStoredData = (): AppState => {
   try {
     const data = localStorage.getItem(STORAGE_KEY);
-    return data ? JSON.parse(data) : defaultState;
+    if (!data) return defaultState;
+    const parsed = JSON.parse(data);
+    return {
+      ...defaultState,
+      ...parsed,
+      journals: parsed.journals || [],
+    };
   } catch {
     return defaultState;
   }
@@ -207,4 +214,46 @@ export const updateRecordNote = (date: string, note: string): void => {
     data.records[recordIndex].note = note;
     saveData(data);
   }
+};
+
+export const getAllJournals = (): Journal[] => {
+  const data = getStoredData();
+  return data.journals;
+};
+
+export const getJournalByDate = (date: string): Journal | undefined => {
+  const data = getStoredData();
+  return data.journals.find(j => j.date === date);
+};
+
+export const createOrUpdateJournal = (journalData: Omit<Journal, 'id'>): Journal => {
+  const data = getStoredData();
+  const existingIndex = data.journals.findIndex(j => j.date === journalData.date);
+  
+  if (existingIndex !== -1) {
+    data.journals[existingIndex] = {
+      ...data.journals[existingIndex],
+      ...journalData,
+    };
+  } else {
+    const newJournal: Journal = {
+      ...journalData,
+      id: generateId(),
+    };
+    data.journals.push(newJournal);
+  }
+  
+  saveData(data);
+  return data.journals.find(j => j.date === journalData.date)!;
+};
+
+export const deleteJournal = (journalId: string): boolean => {
+  const data = getStoredData();
+  const initialLength = data.journals.length;
+  data.journals = data.journals.filter(j => j.id !== journalId);
+  if (data.journals.length !== initialLength) {
+    saveData(data);
+    return true;
+  }
+  return false;
 };
