@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import { Settings, Download, Upload, Trash2, Database, RefreshCw, CheckCircle, AlertTriangle } from 'lucide-react';
 import type { AppState } from '../types';
 import { getStoredData } from '../utils/storage';
@@ -261,8 +262,4 @@ export const SettingsPage = ({ onRefresh }: SettingsPageProps) => {
       </div>
     </div>
   );
-};
-
-function AnimatePresence({ children }: { children: React.ReactNode }) {
-  return children;
 }

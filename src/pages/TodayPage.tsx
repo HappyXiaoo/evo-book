@@ -143,7 +143,7 @@ export const TodayPage = ({ habits, onRefresh }: TodayPageProps) => {
           <StatCrystal
             icon={<Flame size={24} />}
             label="连续天数"
-            value={habits.length > 0 ? getStreakCount(habits[0].id) : 0}
+            value={Math.max(0, ...habits.map(h => getStreakCount(h.id)))}
             variant="accent"
           />
         </div>
