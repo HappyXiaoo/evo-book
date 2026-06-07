@@ -115,37 +115,42 @@ export const SettingsPage = ({ onRefresh }: SettingsPageProps) => {
           <h3 className="font-semibold text-evo-text-primary">数据概览</h3>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-          <div className="p-4 bg-white/5 rounded-xl text-center">
-            <div className="text-2xl font-bold text-evo-primary-400">{data.habits.length}</div>
-            <div className="text-sm text-evo-text-muted mt-1">习惯数量</div>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="p-3 bg-white/5 rounded-xl text-center">
+            <div className="text-xl font-bold text-evo-primary-400">{data.habits.length}</div>
+            <div className="text-xs text-evo-text-muted mt-1">习惯数量</div>
           </div>
-          <div className="p-4 bg-white/5 rounded-xl text-center">
-            <div className="text-2xl font-bold text-evo-cyan-400">{totalCheckins}</div>
-            <div className="text-sm text-evo-text-muted mt-1">总打卡次数</div>
+          <div className="p-3 bg-white/5 rounded-xl text-center">
+            <div className="text-xl font-bold text-evo-cyan-400">{totalCheckins}</div>
+            <div className="text-xs text-evo-text-muted mt-1">总打卡次数</div>
           </div>
-          <div className="p-4 bg-white/5 rounded-xl text-center">
-            <div className="text-2xl font-bold text-evo-accent-400">{data.journals.length}</div>
-            <div className="text-sm text-evo-text-muted mt-1">进化日志</div>
+          <div className="p-3 bg-white/5 rounded-xl text-center">
+            <div className="text-xl font-bold text-evo-accent-400">{data.journals.length}</div>
+            <div className="text-xs text-evo-text-muted mt-1">进化日志</div>
           </div>
-          <div className="p-4 bg-white/5 rounded-xl text-center">
-            <div className="text-lg font-bold text-evo-reward-400">
+          <div className="p-3 bg-white/5 rounded-xl text-center">
+            <div className="text-sm font-bold text-evo-reward-400">
               {lastCheckinDate ? formatDate(lastCheckinDate) : '暂无'}
             </div>
-            <div className="text-sm text-evo-text-muted mt-1">最近打卡</div>
-          </div>
-          <div className="p-4 bg-white/5 rounded-xl text-center">
-            <div className="text-lg font-bold text-evo-primary-400">
-              {lastJournalDate ? formatDate(lastJournalDate) : '暂无'}
-            </div>
-            <div className="text-sm text-evo-text-muted mt-1">最近日志</div>
+            <div className="text-xs text-evo-text-muted mt-1">最近打卡</div>
           </div>
         </div>
 
-        <div className="mt-6 p-4 bg-evo-bg-600/50 rounded-xl">
+        <div className="mt-3 p-3 bg-white/5 rounded-xl">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-sm text-evo-text-muted">当前数据版本</div>
+              <div className="text-xs text-evo-text-muted">最近日志</div>
+              <div className="text-sm font-bold text-evo-primary-400">
+                {lastJournalDate ? formatDate(lastJournalDate) : '暂无'}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-4 p-4 bg-evo-bg-600/50 rounded-xl">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="text-xs text-evo-text-muted">当前数据版本</div>
               <div className="font-semibold text-evo-text-primary">v{EXPORT_VERSION}</div>
             </div>
             <button

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Navbar } from './Navbar';
+import { BottomNav } from './BottomNav';
 
 interface AppShellProps {
   children: ReactNode;
@@ -21,9 +22,11 @@ export const AppShell = ({ children, currentPage, onNavigate }: AppShellProps) =
       <div className="relative z-10">
         <Navbar currentPage={currentPage} onNavigate={onNavigate} />
         
-        <main className="max-w-4xl mx-auto px-4 pt-24 pb-8">
+        <main className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-6 pt-16 md:pt-24 pb-24 md:pb-8">
           {children}
         </main>
+        
+        <BottomNav currentPage={currentPage} onNavigate={onNavigate} />
       </div>
     </div>
   );

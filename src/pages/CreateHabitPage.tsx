@@ -178,25 +178,25 @@ export const CreateHabitPage = ({ onCreated }: CreateHabitPageProps) => {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-          {habitTemplates.map((template) => (
-            <button
-              key={template.id}
-              type="button"
-              onClick={() => applyTemplate(template)}
-              className="p-4 bg-white/5 hover:bg-white/10 rounded-xl transition-all text-left group"
-            >
-              <div className="flex items-center space-x-3 mb-2">
-                <span className="text-2xl">{template.icon}</span>
-                <div>
-                  <div className="font-medium text-evo-text-primary group-hover:text-evo-cyan-400 transition-colors">
-                    {template.name}
-                  </div>
-                  <div className="text-xs text-evo-text-muted">{template.description}</div>
+        <div className="overflow-x-auto pb-2 -mx-2 px-2 scrollbar-hide">
+          <div className="flex space-x-3 min-w-max">
+            {habitTemplates.map((template) => (
+              <button
+                key={template.id}
+                type="button"
+                onClick={() => applyTemplate(template)}
+                className="flex-shrink-0 w-44 p-4 bg-white/5 hover:bg-white/10 rounded-xl transition-all text-left group border border-white/5 hover:border-evo-accent-500/20"
+              >
+                <div className="text-3xl mb-2">{template.icon}</div>
+                <div className="font-medium text-evo-text-primary group-hover:text-evo-cyan-400 transition-colors text-sm">
+                  {template.name}
                 </div>
-              </div>
-            </button>
-          ))}
+                <div className="text-xs text-evo-text-muted mt-1 line-clamp-2">
+                  {template.description}
+                </div>
+              </button>
+            ))}
+          </div>
         </div>
       </EvolutionCard>
 

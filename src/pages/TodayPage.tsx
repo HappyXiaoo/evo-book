@@ -94,23 +94,23 @@ export const TodayPage = ({ habits, onRefresh }: TodayPageProps) => {
         <p className="text-evo-text-secondary mb-6">{formattedDate}</p>
         
         <motion.div
-          className="inline-flex items-center space-x-3"
-          animate={{ scale: [1, 1.05, 1] }}
+          className="inline-flex flex-col items-center md:flex-row md:space-x-4"
+          animate={{ scale: [1, 1.02, 1] }}
           transition={{ repeat: Infinity, duration: 3 }}
         >
-          <div className={`w-24 h-24 rounded-full flex items-center justify-center ${
+          <div className={`w-28 h-28 md:w-24 md:h-24 rounded-full flex items-center justify-center ${
             progress === 100 
               ? 'bg-gradient-reward shadow-glow-reward' 
               : 'bg-gradient-primary shadow-glow-primary'
           }`}>
-            <span className={`text-4xl font-bold ${progress === 100 ? 'text-gray-900' : 'text-white'}`}>
+            <span className={`text-4xl md:text-3xl font-bold ${progress === 100 ? 'text-gray-900' : 'text-white'}`}>
               {progress}%
             </span>
           </div>
-          <div className="text-left">
+          <div className="mt-4 md:mt-0 text-center md:text-left">
             <div className="text-sm text-evo-text-secondary">当前能量</div>
-            <div className="text-2xl font-semibold text-gradient-primary">{getTotalXp()} XP</div>
-            <div className="text-xs text-evo-text-muted mt-1">{completedCount}/{totalCount} 已完成</div>
+            <div className="text-3xl md:text-2xl font-semibold text-gradient-primary">{getTotalXp()} XP</div>
+            <div className="text-xs md:text-sm text-evo-text-muted mt-1">{completedCount}/{totalCount} 已完成</div>
           </div>
         </motion.div>
         
@@ -188,91 +188,101 @@ export const TodayPage = ({ habits, onRefresh }: TodayPageProps) => {
                 }}
               >
                 <EvolutionCard className={`${isCompleted ? 'border-evo-primary-500/20' : ''}`}>
-                  <div className="flex items-start space-x-4">
-                    <div
-                      className={`w-14 h-14 rounded-xl flex items-center justify-center transition-all duration-300 ${
-                        isCompleted
-                          ? 'bg-gradient-primary shadow-glow-primary'
-                          : 'bg-white/5'
-                      }`}
-                    >
-                      {isCompleted ? (
-                        <CheckCircle2 className="text-white" size={28} />
-                      ) : (
-                        <Circle className="text-evo-text-muted" size={28} />
-                      )}
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center space-x-2 mb-2">
-                        <h4 className={`font-semibold ${isCompleted ? 'text-evo-text-muted line-through' : 'text-evo-text-primary'}`}>
-                          {habit.name}
-                        </h4>
-                        {streak >= 3 && (
-                          <span className="flex items-center space-x-1 px-2 py-0.5 bg-evo-accent-500/20 rounded-full text-xs text-evo-accent-400">
-                            <Flame size={12} />
-                            <span>{streak}天连续</span>
-                          </span>
+                  <div className="flex flex-col space-y-4">
+                    <div className="flex items-start space-x-4">
+                      <div
+                        className={`w-12 h-12 md:w-14 md:h-14 rounded-xl flex items-center justify-center transition-all duration-300 ${
+                          isCompleted
+                            ? 'bg-gradient-primary shadow-glow-primary'
+                            : 'bg-white/5'
+                        }`}
+                      >
+                        {isCompleted ? (
+                          <CheckCircle2 className="text-white md:hidden" size={24} />
+                        ) : (
+                          <Circle className="text-evo-text-muted md:hidden" size={24} />
+                        )}
+                        {isCompleted ? (
+                          <CheckCircle2 className="text-white hidden md:block" size={28} />
+                        ) : (
+                          <Circle className="text-evo-text-muted hidden md:block" size={28} />
                         )}
                       </div>
-                      
-                      <div className="flex flex-wrap items-center gap-3 text-sm mb-3">
-                        {habit.executionTime && (
-                          <div className="flex items-center space-x-1 text-evo-text-secondary">
-                            <Clock size={14} />
-                            <span>{habit.executionTime}</span>
-                          </div>
-                        )}
-                        {habit.location && (
-                          <div className="flex items-center space-x-1 text-evo-text-secondary">
-                            <MapPin size={14} />
-                            <span>{habit.location}</span>
-                          </div>
-                        )}
-                        {habit.twoMinuteVersion && (
-                          <div className="flex items-center space-x-1 text-evo-cyan-400">
-                            <Sparkles size={14} />
-                            <span className="line-clamp-1">两分钟版本: {habit.twoMinuteVersion}</span>
-                          </div>
-                        )}
-                      </div>
-                      
-                      <div className="flex items-center justify-between">
-                        <div className="flex-1 mr-4">
-                          <div className="flex items-center justify-between text-xs text-evo-text-muted mb-1">
-                            <span>进化进度</span>
-                            <span>{habit.completedDays.length}/{habit.targetDays}天</span>
-                          </div>
-                          <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
-                            <motion.div
-                              className="h-full rounded-full"
-                              style={{ backgroundColor: habit.color }}
-                              initial={{ width: 0 }}
-                              animate={{ width: `${completionProgress}%` }}
-                              transition={{ duration: 0.7, ease: 'easeOut' }}
-                            />
-                          </div>
+                      <div className="flex-1">
+                        <div className="flex items-center space-x-2 mb-2 flex-wrap">
+                          <h4 className={`font-semibold text-base ${isCompleted ? 'text-evo-text-muted line-through' : 'text-evo-text-primary'}`}>
+                            {habit.name}
+                          </h4>
+                          {streak >= 3 && (
+                            <span className="flex items-center space-x-1 px-2 py-0.5 bg-evo-accent-500/20 rounded-full text-xs text-evo-accent-400">
+                              <Flame size={12} />
+                              <span>{streak}天连续</span>
+                            </span>
+                          )}
                         </div>
                         
-                        <GlowButton
-                          size="sm"
-                          variant={isCompleted ? 'ghost' : 'primary'}
-                          disabled={isCompleted}
-                          onClick={() => handleComplete(habit)}
-                          className={isCompleted ? 'text-evo-text-muted cursor-default' : ''}
-                        >
-                          {isCompleted ? (
-                            <>
-                              <CheckCircle2 size={18} />
-                              <span>今日已进化</span>
-                            </>
-                          ) : (
-                            <>
-                              <Zap size={18} />
-                              <span>完成今日进化</span>
-                            </>
+                        <div className="hidden md:flex flex-wrap items-center gap-3 text-sm">
+                          {habit.executionTime && (
+                            <div className="flex items-center space-x-1 text-evo-text-secondary">
+                              <Clock size={14} />
+                              <span>{habit.executionTime}</span>
+                            </div>
                           )}
-                        </GlowButton>
+                          {habit.location && (
+                            <div className="flex items-center space-x-1 text-evo-text-secondary">
+                              <MapPin size={14} />
+                              <span>{habit.location}</span>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex items-center space-x-2 text-xs mt-2 md:hidden">
+                          {habit.executionTime && (
+                            <span className="text-evo-text-secondary">{habit.executionTime}</span>
+                          )}
+                          {habit.location && (
+                            <span className="text-evo-text-muted">· {habit.location}</span>
+                          )}
+                        </div>
                       </div>
+                    </div>
+
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                      <div className="flex-1">
+                        <div className="flex items-center justify-between text-xs text-evo-text-muted mb-1">
+                          <span>进化进度</span>
+                          <span>{habit.completedDays.length}/{habit.targetDays}天</span>
+                        </div>
+                        <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
+                          <motion.div
+                            className="h-full rounded-full"
+                            style={{ backgroundColor: habit.color }}
+                            initial={{ width: 0 }}
+                            animate={{ width: `${completionProgress}%` }}
+                            transition={{ duration: 0.7, ease: 'easeOut' }}
+                          />
+                        </div>
+                      </div>
+                      
+                      <GlowButton
+                        size="md"
+                        variant={isCompleted ? 'ghost' : 'primary'}
+                        disabled={isCompleted}
+                        onClick={() => handleComplete(habit)}
+                        className={`${isCompleted ? 'text-evo-text-muted cursor-default bg-white/5' : 'w-full md:w-auto'}`}
+                      >
+                        {isCompleted ? (
+                          <>
+                            <CheckCircle2 size={20} />
+                            <span>今日已进化</span>
+                          </>
+                        ) : (
+                          <>
+                            <Zap size={20} />
+                            <span>完成今日进化</span>
+                          </>
+                        )}
+                      </GlowButton>
                     </div>
                   </div>
                 </EvolutionCard>
