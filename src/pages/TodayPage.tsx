@@ -1,13 +1,14 @@
 import { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle2, Circle, Zap, Flame, Star, Trophy, Sparkles, Clock, MapPin, Plus } from 'lucide-react';
+import { CheckCircle2, Circle, Zap, Flame, Star, Trophy, Sparkles, Clock, MapPin, Plus, Target } from 'lucide-react';
 import type { Habit } from '../types';
-import { isHabitCompleted, completeHabit, getTodayString, getStreakCount } from '../utils/storage';
+import { isHabitCompleted, completeHabit, getTodayString, getStreakCount, getWeeklyCompletion, getMonthlyCompletion } from '../utils/storage';
 import { EvolutionCard, EnergyProgress, StatCrystal, EmptyState, GlowButton } from '../components';
 
 interface TodayPageProps {
   habits: Habit[];
   onRefresh: () => void;
+  onNavigate: (page: string) => void;
 }
 
 interface SuccessFeedback {
@@ -23,7 +24,7 @@ interface FloatingXp {
   y: number;
 }
 
-export const TodayPage = ({ habits, onRefresh }: TodayPageProps) => {
+export const TodayPage = ({ habits, onRefresh, onNavigate }: TodayPageProps) => {
   const today = getTodayString();
   const todayDate = new Date();
   const formattedDate = todayDate.toLocaleDateString('zh-CN', { 
@@ -173,11 +174,11 @@ export const TodayPage = ({ habits, onRefresh }: TodayPageProps) => {
             description="创建你的第一个习惯，开始你的进化之旅吧"
             action={
               <div className="flex flex-col space-y-3">
-                <GlowButton onClick={() => window.location.hash = '#/create'} className="w-full">
+                <GlowButton onClick={() => onNavigate('create')} className="w-full">
                   <Sparkles size={20} />
                   <span>使用模板创建习惯</span>
                 </GlowButton>
-                <GlowButton variant="ghost" onClick={() => window.location.hash = '#/create'} className="w-full">
+                <GlowButton variant="ghost" onClick={() => onNavigate('create')} className="w-full">
                   <Plus size={20} />
                   <span>手动创建习惯</span>
                 </GlowButton>
@@ -191,6 +192,62 @@ export const TodayPage = ({ habits, onRefresh }: TodayPageProps) => {
             const isCompleted = isHabitCompleted(habit.id, today);
             const streak = getStreakCount(habit.id);
             const completionProgress = Math.round((habit.completedDays.length / habit.targetDays) * 100);
+            
+            const target = habit.target || { period: 'daily' as const, count: 1 };
+            const weeklyCompleted = getWeeklyCompletion(habit.id);
+            const monthlyCompleted = getMonthlyCompletion(habit.id);
+            
+            const getTargetLabel = () => {
+              switch (target.period) {
+                case 'daily':
+                  return `每日 ${target.count} 次`;
+                case 'weekly':
+                  return `每周 ${target.count} 次`;
+                case 'monthly':
+                  return `每月 ${target.count} 次`;
+                default:
+                  return `每日 ${target.count} 次`;
+              }
+            };
+            
+            const getPeriodProgress = () => {
+              switch (target.period) {
+                case 'daily':
+                  return isCompleted ? '今日已完成' : '今日待完成';
+                case 'weekly':
+                  return `${weeklyCompleted}/${target.count}`;
+                case 'monthly':
+                  return `${monthlyCompleted}/${target.count}`;
+                default:
+                  return isCompleted ? '今日已完成' : '今日待完成';
+              }
+            };
+            
+            const getStatusLabel = () => {
+              if (isCompleted && target.period === 'daily') {
+                return { label: '今日已进化', color: 'text-evo-primary-400', bg: 'bg-evo-primary-500/20' };
+              }
+              
+              if (!isCompleted && target.period === 'daily') {
+                return { label: '今日待完成', color: 'text-evo-text-secondary', bg: 'bg-white/10' };
+              }
+              
+              if (target.period === 'weekly' && weeklyCompleted >= target.count) {
+                return { label: '本周目标已达成', color: 'text-evo-reward-400', bg: 'bg-evo-reward-500/20' };
+              }
+              
+              if (target.period === 'monthly' && monthlyCompleted >= target.count) {
+                return { label: '本月目标已达成', color: 'text-evo-reward-400', bg: 'bg-evo-reward-500/20' };
+              }
+              
+              if (streak === 0 && habit.completedDays.length > 0) {
+                return { label: '节奏恢复中', color: 'text-evo-accent-400', bg: 'bg-evo-accent-500/20' };
+              }
+              
+              return { label: '进行中', color: 'text-evo-cyan-400', bg: 'bg-evo-cyan-500/20' };
+            };
+            
+            const status = getStatusLabel();
             
             return (
               <div
@@ -233,7 +290,17 @@ export const TodayPage = ({ habits, onRefresh }: TodayPageProps) => {
                           )}
                         </div>
                         
-                        <div className="hidden md:flex flex-wrap items-center gap-3 text-sm">
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          <span className={`px-2 py-0.5 rounded-full ${status.bg} ${status.color}`}>
+                            {status.label}
+                          </span>
+                          <span className="flex items-center space-x-1 text-evo-text-muted">
+                            <Target size={12} />
+                            <span>{getTargetLabel()}</span>
+                          </span>
+                        </div>
+                        
+                        <div className="hidden md:flex flex-wrap items-center gap-3 text-sm mt-2">
                           {habit.executionTime && (
                             <div className="flex items-center space-x-1 text-evo-text-secondary">
                               <Clock size={14} />
@@ -274,6 +341,17 @@ export const TodayPage = ({ habits, onRefresh }: TodayPageProps) => {
                             transition={{ duration: 0.7, ease: 'easeOut' }}
                           />
                         </div>
+                        
+                        {target.period !== 'daily' && (
+                          <div className="mt-2 flex items-center justify-between text-xs">
+                            <span className="text-evo-text-muted">
+                              {target.period === 'weekly' ? '本周进度' : '本月进度'}
+                            </span>
+                            <span className="text-evo-cyan-400 font-medium">
+                              {getPeriodProgress()}
+                            </span>
+                          </div>
+                        )}
                       </div>
                       
                       <GlowButton

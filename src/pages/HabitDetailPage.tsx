@@ -1,4 +1,4 @@
-import { ArrowLeft, Zap, Clock, MapPin, Sparkles, Flame, Star, Heart, Shield, RefreshCw, AlertTriangle, Calendar, BookOpen, Target } from 'lucide-react';
+import { ArrowLeft, Zap, Clock, MapPin, Sparkles, Flame, Star, Heart, Shield, RefreshCw, AlertTriangle, Calendar, BookOpen, Target, Edit3 } from 'lucide-react';
 import type { Habit } from '../types';
 import { getStreakCount, getTotalCompletions } from '../utils/storage';
 import { EvolutionCard, LevelBadge, EnergyProgress, EmptyState } from '../components';
@@ -6,9 +6,10 @@ import { EvolutionCard, LevelBadge, EnergyProgress, EmptyState } from '../compon
 interface HabitDetailPageProps {
   habit: Habit | null;
   onBack: () => void;
+  onEdit: (habit: Habit) => void;
 }
 
-export const HabitDetailPage = ({ habit, onBack }: HabitDetailPageProps) => {
+export const HabitDetailPage = ({ habit, onBack, onEdit }: HabitDetailPageProps) => {
   if (!habit) {
     return (
       <div className="space-y-6">
@@ -109,9 +110,18 @@ export const HabitDetailPage = ({ habit, onBack }: HabitDetailPageProps) => {
             <span className="text-3xl">{habit.icon}</span>
           </div>
           <div className="flex-1">
-            <div className="flex items-center space-x-2 mb-2">
-              <h2 className="text-2xl font-bold text-evo-text-primary">{habit.name}</h2>
-              <LevelBadge level={level} name={levelName} />
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center space-x-2">
+                <h2 className="text-2xl font-bold text-evo-text-primary">{habit.name}</h2>
+                <LevelBadge level={level} name={levelName} />
+              </div>
+              <button
+                onClick={() => onEdit(habit)}
+                className="p-2 bg-white/5 hover:bg-white/10 rounded-xl transition-all group"
+                title="编辑习惯"
+              >
+                <Edit3 className="text-evo-text-secondary group-hover:text-evo-cyan-400 transition-colors" size={20} />
+              </button>
             </div>
             <p className="text-evo-text-secondary">{habit.description}</p>
           </div>

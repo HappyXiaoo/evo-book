@@ -27,9 +27,16 @@ export const getStoredData = (): AppState => {
     const data = localStorage.getItem(STORAGE_KEY);
     if (!data) return defaultState;
     const parsed = JSON.parse(data);
+    
+    const habits = (parsed.habits || []).map((habit: Habit) => ({
+      ...habit,
+      target: habit.target || { period: 'daily' as const, count: 1 },
+    }));
+    
     return {
       ...defaultState,
       ...parsed,
+      habits,
       journals: parsed.journals || [],
     };
   } catch {
@@ -367,4 +374,110 @@ export const createExampleHabits = (): void => {
   });
 
   saveData(data);
+};
+
+export const getWeekStart = (date: Date): string => {
+  const d = new Date(date);
+  const day = d.getDay();
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+  d.setDate(diff);
+  return formatDate(d);
+};
+
+export const getMonthStart = (date: Date): string => {
+  const d = new Date(date);
+  d.setDate(1);
+  return formatDate(d);
+};
+
+export const getWeekDays = (date: Date): string[] => {
+  const days: string[] = [];
+  const start = new Date(date);
+  const day = start.getDay();
+  const diff = start.getDate() - day + (day === 0 ? -6 : 1);
+  start.setDate(diff);
+  
+  for (let i = 0; i < 7; i++) {
+    days.push(formatDate(start));
+    start.setDate(start.getDate() + 1);
+  }
+  return days;
+};
+
+export const getMonthDays = (date: Date): string[] => {
+  const days: string[] = [];
+  const d = new Date(date.getFullYear(), date.getMonth(), 1);
+  
+  while (d.getMonth() === date.getMonth()) {
+    days.push(formatDate(d));
+    d.setDate(d.getDate() + 1);
+  }
+  return days;
+};
+
+export const getPeriodDays = (habit: Habit, date: Date): string[] => {
+  const target = habit.target || { period: 'daily', count: 1 };
+  
+  switch (target.period) {
+    case 'daily':
+      return [formatDate(date)];
+    case 'weekly':
+      return getWeekDays(date);
+    case 'monthly':
+      return getMonthDays(date);
+    default:
+      return [formatDate(date)];
+  }
+};
+
+export const getPeriodCompletionCount = (habitId: string, date: string): number => {
+  const data = getStoredData();
+  const habit = data.habits.find(h => h.id === habitId);
+  if (!habit) return 0;
+  
+  const periodDays = getPeriodDays(habit, new Date(date));
+  let count = 0;
+  
+  periodDays.forEach(day => {
+    const record = data.records.find(r => r.date === day);
+    if (record?.completedHabits.includes(habitId)) {
+      count++;
+    }
+  });
+  
+  return count;
+};
+
+export const getTodayCompletion = (habitId: string): boolean => {
+  return isHabitCompleted(habitId, getTodayString());
+};
+
+export const getWeeklyCompletion = (habitId: string): number => {
+  return getPeriodCompletionCount(habitId, getTodayString());
+};
+
+export const getMonthlyCompletion = (habitId: string): number => {
+  return getPeriodCompletionCount(habitId, getTodayString());
+};
+
+export const getPeriodProgress = (habitId: string, date: string): number => {
+  const data = getStoredData();
+  const habit = data.habits.find(h => h.id === habitId);
+  if (!habit) return 0;
+  
+  const target = habit.target || { period: 'daily', count: 1 };
+  const completed = getPeriodCompletionCount(habitId, date);
+  
+  return Math.min(Math.round((completed / target.count) * 100), 100);
+};
+
+export const isPeriodGoalAchieved = (habitId: string, date: string): boolean => {
+  const data = getStoredData();
+  const habit = data.habits.find(h => h.id === habitId);
+  if (!habit) return false;
+  
+  const target = habit.target || { period: 'daily', count: 1 };
+  const completed = getPeriodCompletionCount(habitId, date);
+  
+  return completed >= target.count;
 };

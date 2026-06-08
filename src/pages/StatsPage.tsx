@@ -1,4 +1,4 @@
-import { BarChart3, Target, CheckCircle, TrendingUp, Flame, BookOpen, Star, Zap, Trophy, Calendar, Sparkles, Lightbulb, Check, Clock, RefreshCw } from 'lucide-react';
+import { BarChart3, Target, CheckCircle, TrendingUp, Flame, BookOpen, Star, Zap, Trophy, Calendar, Sparkles, Lightbulb, Check, Clock, RefreshCw, CalendarDays, Sun } from 'lucide-react';
 import type { Habit, DailyRecord, Journal } from '../types';
 import { EvolutionCard, StatCrystal, EnergyProgress } from '../components';
 import {
@@ -10,8 +10,9 @@ import {
   calculateTodayCompletionRate,
   getMaxStreak,
   getLast7DaysData,
-  getHabitStats,
-  getEvolutionTip,
+  getHabitStatsWithPeriod,
+  getEvolutionTipWithPeriod,
+  getOverallPeriodStats,
   formatDateDisplay,
   LEVELS,
 } from '../utils/stats';
@@ -31,10 +32,18 @@ export const StatsPage = ({ habits, records, journals }: StatsPageProps) => {
   const todayStats = calculateTodayCompletionRate(habits, records);
   const maxStreak = getMaxStreak(habits);
   const last7Days = getLast7DaysData(habits, records);
-  const evolutionTip = getEvolutionTip(habits, records);
-  const habitStatsList = habits.map(habit => getHabitStats(habit));
+  const evolutionTip = getEvolutionTipWithPeriod(habits, records);
+  const habitStatsList = habits.map(habit => getHabitStatsWithPeriod(habit, records));
+  const overallPeriodStats = getOverallPeriodStats(habits, records);
 
-  const getStatusInfo = (status: string) => {
+  const getStatusInfo = (status: string, periodStats?: { period: string; isAchieved: boolean }) => {
+    if (periodStats?.isAchieved) {
+      return { 
+        label: periodStats.period === 'weekly' ? '本周目标已达成' : 
+               periodStats.period === 'monthly' ? '本月目标已达成' : '今日已进化', 
+        color: 'bg-evo-reward-500/20 text-evo-reward-400' 
+      };
+    }
     switch (status) {
       case 'stable':
         return { label: '稳定进化', color: 'bg-evo-primary-500/20 text-evo-primary-400' };
@@ -52,6 +61,24 @@ export const StatsPage = ({ habits, records, journals }: StatsPageProps) => {
     if (rate >= 50) return 'text-evo-cyan-400';
     if (rate > 0) return 'text-evo-reward-400';
     return 'text-evo-text-muted';
+  };
+
+  const getPeriodLabel = (period: string) => {
+    switch (period) {
+      case 'daily': return '今日';
+      case 'weekly': return '本周';
+      case 'monthly': return '本月';
+      default: return '今日';
+    }
+  };
+
+  const getTargetLabel = (period: string, count: number) => {
+    switch (period) {
+      case 'daily': return `每日 ${count} 次`;
+      case 'weekly': return `每周 ${count} 次`;
+      case 'monthly': return `每月 ${count} 次`;
+      default: return `每日 ${count} 次`;
+    }
   };
 
   return (
@@ -83,6 +110,41 @@ export const StatsPage = ({ habits, records, journals }: StatsPageProps) => {
         <StatCrystal icon={<Flame size={24} />} label="最高连续" value={`${maxStreak}天`} variant="primary" />
         <StatCrystal icon={<Star size={24} />} label="当前等级" value={`Lv.${levelInfo.level}`} variant="cyan" />
       </div>
+
+      <EvolutionCard className="p-6">
+        <div className="flex items-center space-x-2 mb-4">
+          <Zap className="text-evo-cyan-400" size={20} />
+          <h3 className="font-semibold text-evo-text-primary">目标达成概览</h3>
+        </div>
+
+        <div className="grid grid-cols-3 gap-4">
+          <div className="text-center p-4 bg-white/5 rounded-xl">
+            <div className="flex items-center justify-center mb-2">
+              <Clock className="text-evo-primary-400" size={20} />
+            </div>
+            <div className="text-2xl font-bold text-evo-primary-400">{todayStats.rate}%</div>
+            <div className="text-xs text-evo-text-muted">今日完成率</div>
+          </div>
+          <div className="text-center p-4 bg-white/5 rounded-xl">
+            <div className="flex items-center justify-center mb-2">
+              <Sun className="text-evo-cyan-400" size={20} />
+            </div>
+            <div className="text-2xl font-bold text-evo-cyan-400">
+              {overallPeriodStats.weeklyGoalsAchieved}/{overallPeriodStats.weeklyGoalsTotal}
+            </div>
+            <div className="text-xs text-evo-text-muted">本周目标达成</div>
+          </div>
+          <div className="text-center p-4 bg-white/5 rounded-xl">
+            <div className="flex items-center justify-center mb-2">
+              <CalendarDays className="text-evo-accent-400" size={20} />
+            </div>
+            <div className="text-2xl font-bold text-evo-accent-400">
+              {overallPeriodStats.monthlyGoalsAchieved}/{overallPeriodStats.monthlyGoalsTotal}
+            </div>
+            <div className="text-xs text-evo-text-muted">本月目标达成</div>
+          </div>
+        </div>
+      </EvolutionCard>
 
       <EvolutionCard glowing className="p-6">
         <div className="flex items-center justify-between mb-6">
@@ -200,7 +262,7 @@ export const StatsPage = ({ habits, records, journals }: StatsPageProps) => {
         ) : (
           <div className="space-y-4">
             {habitStatsList.map((stats) => {
-              const statusInfo = getStatusInfo(stats.status);
+              const statusInfo = getStatusInfo(stats.status, stats.periodStats);
               return (
                 <div key={stats.habit.id} className="p-4 bg-white/5 rounded-xl">
                   <div className="flex items-center justify-between mb-3">
@@ -210,20 +272,19 @@ export const StatsPage = ({ habits, records, journals }: StatsPageProps) => {
                       </div>
                       <div>
                         <h4 className="font-semibold text-evo-text-primary">{stats.habit.name}</h4>
-                        <span className={`px-2 py-0.5 rounded-full text-xs ${statusInfo.color}`}>
-                          {statusInfo.label}
-                        </span>
+                        <div className="flex items-center gap-2 mt-1">
+                          <span className={`px-2 py-0.5 rounded-full text-xs ${statusInfo.color}`}>
+                            {statusInfo.label}
+                          </span>
+                          <span className="text-xs text-evo-text-muted">
+                            {getTargetLabel(stats.periodStats.period, stats.periodStats.target)}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                    {stats.isCompletedToday && (
-                      <span className="flex items-center space-x-1 px-3 py-1 bg-evo-primary-500/20 rounded-full text-sm text-evo-primary-400">
-                        <Check size={14} />
-                        <span>今日已完成</span>
-                      </span>
-                    )}
                   </div>
 
-                  <div className="grid grid-cols-4 gap-4">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
                     <div className="text-center">
                       <div className="flex items-center justify-center space-x-1">
                         <Flame className="text-evo-reward-400" size={16} />
@@ -240,32 +301,61 @@ export const StatsPage = ({ habits, records, journals }: StatsPageProps) => {
                     </div>
                     <div className="text-center">
                       <div className="flex items-center justify-center space-x-1">
-                        <Clock className="text-evo-cyan-400" size={16} />
-                        <span className="text-sm font-medium text-evo-text-secondary">
-                          {formatDateDisplay(stats.lastCompleted)}
+                        <Target className="text-evo-cyan-400" size={16} />
+                        <span className="text-lg font-bold text-evo-cyan-400">
+                          {stats.periodStats.completed}/{stats.periodStats.target}
                         </span>
                       </div>
-                      <div className="text-xs text-evo-text-muted">最近完成</div>
+                      <div className="text-xs text-evo-text-muted">{getPeriodLabel(stats.periodStats.period)}进度</div>
                     </div>
                     <div className="text-center">
-                      <div className={`text-lg font-bold ${stats.isCompletedToday ? 'text-evo-primary-400' : 'text-evo-text-muted'}`}>
-                        {stats.isCompletedToday ? '已完成' : '待完成'}
+                      <div className={`text-lg font-bold ${stats.periodStats.isAchieved ? 'text-evo-reward-400' : 'text-evo-text-muted'}`}>
+                        {stats.periodStats.isAchieved ? '已达成' : '进行中'}
                       </div>
-                      <div className="text-xs text-evo-text-muted">今日状态</div>
+                      <div className="text-xs text-evo-text-muted">周期状态</div>
                     </div>
                   </div>
 
-                  <div className="mt-3">
-                    <div className="flex items-center justify-between text-xs text-evo-text-muted mb-1">
-                      <span>完成进度</span>
-                      <span>{stats.totalCompletions}/{stats.habit.targetDays}天</span>
+                  <div className="space-y-3">
+                    <div>
+                      <div className="flex items-center justify-between text-xs text-evo-text-muted mb-1">
+                        <span>{getPeriodLabel(stats.periodStats.period)}完成率</span>
+                        <span>{stats.periodStats.rate}%</span>
+                      </div>
+                      <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-500 ${
+                            stats.periodStats.isAchieved ? 'bg-gradient-to-r from-evo-reward-400 to-evo-reward-500' : 'bg-gradient-primary'
+                          }`}
+                          style={{ width: `${stats.periodStats.rate}%` }}
+                        />
+                      </div>
                     </div>
-                    <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-gradient-primary transition-all duration-500"
-                        style={{ width: `${Math.round((stats.totalCompletions / stats.habit.targetDays) * 100)}%` }}
-                      />
+                    <div>
+                      <div className="flex items-center justify-between text-xs text-evo-text-muted mb-1">
+                        <span>累计完成进度</span>
+                        <span>{stats.totalCompletions}/{stats.habit.targetDays}天</span>
+                      </div>
+                      <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-primary transition-all duration-500"
+                          style={{ width: `${Math.round((stats.totalCompletions / stats.habit.targetDays) * 100)}%` }}
+                        />
+                      </div>
                     </div>
+                  </div>
+
+                  <div className="mt-3 pt-3 border-t border-white/10 flex items-center justify-between">
+                    <div className="flex items-center space-x-1 text-sm text-evo-text-secondary">
+                      <Clock size={14} />
+                      <span>最近完成: {formatDateDisplay(stats.lastCompleted)}</span>
+                    </div>
+                    {stats.isCompletedToday && (
+                      <span className="flex items-center space-x-1 px-3 py-1 bg-evo-primary-500/20 rounded-full text-sm text-evo-primary-400">
+                        <Check size={14} />
+                        <span>今日已完成</span>
+                      </span>
+                    )}
                   </div>
                 </div>
               );

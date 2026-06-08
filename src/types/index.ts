@@ -1,3 +1,10 @@
+export type HabitPeriod = 'daily' | 'weekly' | 'monthly';
+
+export interface HabitTarget {
+  period: HabitPeriod;
+  count: number;
+}
+
 export interface Habit {
   id: string;
   name: string;
@@ -7,6 +14,7 @@ export interface Habit {
   targetDays: number;
   createdAt: string;
   completedDays: string[];
+  target?: HabitTarget;
   
   why: string;
   existingHabits: string;

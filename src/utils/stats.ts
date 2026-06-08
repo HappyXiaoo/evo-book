@@ -1,4 +1,4 @@
-import type { Habit, DailyRecord, Journal } from '../types';
+import type { Habit, DailyRecord, Journal, HabitTarget } from '../types';
 
 export interface LevelInfo {
   level: number;
@@ -6,6 +6,14 @@ export interface LevelInfo {
   minXP: number;
   maxXP: number;
   color: string;
+}
+
+export interface PeriodStats {
+  period: HabitTarget['period'];
+  completed: number;
+  target: number;
+  rate: number;
+  isAchieved: boolean;
 }
 
 export const LEVELS: LevelInfo[] = [
@@ -230,4 +238,176 @@ export const formatDateDisplay = (dateStr: string | null): string => {
   if (dateStr === yesterdayStr) return '昨天';
   
   return date.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' });
+};
+
+export const getWeekStart = (date: Date): string => {
+  const d = new Date(date);
+  const day = d.getDay();
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+  d.setDate(diff);
+  return formatDate(d);
+};
+
+export const getMonthStart = (date: Date): string => {
+  const d = new Date(date);
+  d.setDate(1);
+  return formatDate(d);
+};
+
+export const getPeriodStats = (habit: Habit, records: DailyRecord[]): PeriodStats => {
+  const target = habit.target || { period: 'daily', count: 1 };
+  const today = new Date();
+  
+  let startDate: string;
+  switch (target.period) {
+    case 'daily':
+      startDate = getTodayString();
+      break;
+    case 'weekly':
+      startDate = getWeekStart(today);
+      break;
+    case 'monthly':
+      startDate = getMonthStart(today);
+      break;
+    default:
+      startDate = getTodayString();
+  }
+  
+  let completed = 0;
+  records.forEach(record => {
+    if (record.date >= startDate && record.completedHabits.includes(habit.id)) {
+      completed++;
+    }
+  });
+  
+  const rate = Math.min(Math.round((completed / target.count) * 100), 100);
+  
+  return {
+    period: target.period,
+    completed,
+    target: target.count,
+    rate,
+    isAchieved: completed >= target.count,
+  };
+};
+
+export interface HabitStatsWithPeriod extends HabitStats {
+  periodStats: PeriodStats;
+}
+
+export const getHabitStatsWithPeriod = (habit: Habit, records: DailyRecord[]): HabitStatsWithPeriod => {
+  const streak = calculateStreak(habit);
+  const totalCompletions = habit.completedDays.length;
+  
+  const sortedDays = [...habit.completedDays].sort((a, b) => b.localeCompare(a));
+  const lastCompleted = sortedDays.length > 0 ? sortedDays[0] : null;
+  
+  const today = getTodayString();
+  const isCompletedToday = habit.completedDays.includes(today);
+  
+  let status: 'stable' | 'pending' | 'recovering' = 'pending';
+  if (isCompletedToday) {
+    status = 'stable';
+  } else if (streak > 0) {
+    status = 'pending';
+  } else if (totalCompletions > 0) {
+    status = 'recovering';
+  }
+  
+  const periodStats = getPeriodStats(habit, records);
+  
+  return {
+    habit,
+    streak,
+    totalCompletions,
+    lastCompleted,
+    isCompletedToday,
+    status,
+    periodStats,
+  };
+};
+
+export interface OverallPeriodStats {
+  todayCompletionRate: number;
+  weeklyGoalsAchieved: number;
+  weeklyGoalsTotal: number;
+  monthlyGoalsAchieved: number;
+  monthlyGoalsTotal: number;
+}
+
+export const getOverallPeriodStats = (habits: Habit[], records: DailyRecord[]): OverallPeriodStats => {
+  const todayStats = calculateTodayCompletionRate(habits, records);
+  
+  const weeklyHabits = habits.filter(h => (h.target?.period) === 'weekly');
+  const monthlyHabits = habits.filter(h => (h.target?.period) === 'monthly');
+  
+  const weeklyGoalsAchieved = weeklyHabits.filter(h => getPeriodStats(h, records).isAchieved).length;
+  const monthlyGoalsAchieved = monthlyHabits.filter(h => getPeriodStats(h, records).isAchieved).length;
+  
+  return {
+    todayCompletionRate: todayStats.rate,
+    weeklyGoalsAchieved,
+    weeklyGoalsTotal: weeklyHabits.length,
+    monthlyGoalsAchieved,
+    monthlyGoalsTotal: monthlyHabits.length,
+  };
+};
+
+export const getEvolutionTipWithPeriod = (
+  habits: Habit[],
+  records: DailyRecord[]
+): string => {
+  if (habits.length === 0) {
+    return '开始创建你的第一个习惯，开启进化之旅吧！';
+  }
+  
+  const todayStats = calculateTodayCompletionRate(habits, records);
+  
+  if (todayStats.rate === 0) {
+    return '今天还没有开始进化，先完成一个两分钟版本。';
+  }
+  
+  if (todayStats.rate === 100) {
+    return '今日进化能量已满，记得给自己一个即时奖励。';
+  }
+  
+  const hasRecoveringHabit = habits.some(h => {
+    const stats = getHabitStats(h);
+    return stats.status === 'recovering';
+  });
+  
+  if (hasRecoveringHabit) {
+    return '不要连续错过两次，今天用最小版本恢复节奏。';
+  }
+  
+  const today = new Date();
+  const dayOfWeek = today.getDay();
+  if (dayOfWeek >= 5) {
+    const weeklyHabits = habits.filter(h => (h.target?.period) === 'weekly');
+    const uncompletedWeekly = weeklyHabits.filter(h => {
+      const stats = getPeriodStats(h, records);
+      return !stats.isAchieved;
+    });
+    
+    if (uncompletedWeekly.length > 0) {
+      return `周末快到了，${uncompletedWeekly.length}个每周目标还未完成，用两分钟版本快速恢复节奏吧。`;
+    }
+  }
+  
+  const achievedHabits = habits.filter(h => getPeriodStats(h, records).isAchieved);
+  if (achievedHabits.length > 0) {
+    return `🎉 ${achievedHabits.length}个习惯本周期目标已达成！记得给予自己即时奖励，庆祝一下！`;
+  }
+  
+  const maxStreak = getMaxStreak(habits);
+  
+  if (maxStreak >= 7) {
+    return `🔥 连续${maxStreak}天进化！保持这个势头，你正在成为传说！`;
+  }
+  
+  if (maxStreak >= 3) {
+    return `✨ 连续${maxStreak}天进化中，继续保持这个节奏！`;
+  }
+  
+  return '每天进步一点点，积少成多就是大进化。';
 };
